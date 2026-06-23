@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --c1: #0ff;
+      --c2: #f0f;
+      --c3: #ff0;
+      --dark: #050510;
+    }
+
+    body {
+      background: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 5rem 1rem 3rem;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: rgba(5,5,16,0.6);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    nav a {
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0.45rem 1.2rem;
+      border-radius: 50px;
+      border: 1px solid transparent;
+      transition: all 0.25s;
+    }
+    nav a:hover  { color: #0ff; border-color: rgba(0,255,255,0.35); background: rgba(0,255,255,0.07); }
+    nav a.active { color: #0ff; border-color: rgba(0,255,255,0.5);  background: rgba(0,255,255,0.1); }
+
+    /* ── Stars ── */
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .star {
+      position: absolute; border-radius: 50%; background: #fff;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(0.8); }
+      to   { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    /* ── Particles ── */
+    .particle {
+      position: fixed; border-radius: 50%; pointer-events: none;
+      animation: rise var(--dur) var(--delay) ease-in infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    /* ── Page wrapper ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Section heading ── */
+    .page-title {
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .page-sub {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 0.4rem;
+    }
+    .divider {
+      width: 60px; height: 3px; border-radius: 99px;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      margin-top: 1rem;
+      animation: expandLine 1s 0.3s both;
+    }
+    @keyframes expandLine {
+      from { width: 0; opacity: 0; }
+      to   { width: 60px; opacity: 1; }
+    }
+
+    /* ── Glass card ── */
+    .glass {
+      background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 2rem 2.4rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .glass::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, var(--c1), transparent 50%, var(--c2));
+      z-index: -1;
+      opacity: 0.25;
+      transition: opacity 0.3s;
+    }
+    .glass:hover { transform: translateY(-4px); box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 30px rgba(0,255,255,0.08); }
+    .glass:hover::before { opacity: 0.5; }
+
+    /* ── Bio text ── */
+    .bio p {
+      color: rgba(255,255,255,0.7);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+    .bio p:last-child { margin-bottom: 0; }
+
+    /* ── 3-D spinning pyramid ── */
+    .pyramid-wrap {
+      display: flex;
+      justify-content: center;
+      perspective: 600px;
+      margin: 1rem 0 0;
+    }
+    .pyramid {
+      width: 80px; height: 80px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: pyramidSpin 6s linear infinite;
+    }
+    @keyframes pyramidSpin {
+      from { transform: rotateY(0deg) rotateX(20deg); }
+      to   { transform: rotateY(360deg) rotateX(20deg); }
+    }
+    .pyramid div {
+      position: absolute;
+      width: 0; height: 0;
+      border-left: 40px solid transparent;
+      border-right: 40px solid transparent;
+      transform-style: preserve-3d;
+    }
+    .f1 { border-bottom: 70px solid rgba(0,255,255,0.5); transform: rotateY(0deg)   translateZ(28px) rotateX(-30deg); }
+    .f2 { border-bottom: 70px solid rgba(255,0,255,0.5); transform: rotateY(90deg)  translateZ(28px) rotateX(-30deg); }
+    .f3 { border-bottom: 70px solid rgba(255,255,0,0.5); transform: rotateY(180deg) translateZ(28px) rotateX(-30deg); }
+    .f4 { border-bottom: 70px solid rgba(0,255,128,0.5); transform: rotateY(270deg) translateZ(28px) rotateX(-30deg); }
+
+    /* ── Skills grid ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+    .skill-tag {
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.75);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 0.5px;
+      transition: all 0.25s;
+      cursor: default;
+      animation: fadeUp 0.5s both;
+    }
+    .skill-tag:hover {
+      border-color: var(--c1);
+      color: var(--c1);
+      background: rgba(0,255,255,0.07);
+      transform: translateY(-2px);
+      box-shadow: 0 0 16px rgba(0,255,255,0.2);
+    }
+
+    /* ── Stats row ── */
+    .stats {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .stat {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+      padding: 1.4rem 1rem;
+    }
+    .stat-num {
+      font-size: 2.4rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      color: rgba(255,255,255,0.35);
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="about.html" class="active">About</a>
+  <a href="contact.html">Contact</a>
+</nav>
+
+<div class="stars" id="stars"></div>
+<div id="particles"></div>
+
+<div class="page">
+
+  <!-- Header -->
+  <div>
+    <div class="page-title">About Me</div>
+    <p class="page-sub">Who I am &amp; what I build</p>
+    <div class="divider"></div>
+  </div>
+
+  <!-- Bio + 3-D shape -->
+  <div class="glass bio" style="display:flex;gap:2rem;align-items:center;flex-wrap:wrap;">
+    <div style="flex:1;min-width:220px;">
+      <p>Hey — I'm a developer who loves pushing the web to its limits. I blend code, design, and a bit of mathematics to craft experiences that feel alive.</p>
+      <p>When I'm not writing CSS that makes a browser cry, I'm exploring 3-D graphics, generative art, and building things that are as fast as they are beautiful.</p>
+    </div>
+    <div class="pyramid-wrap" style="flex-shrink:0;">
+      <div class="pyramid">
+        <div class="f1"></div>
+        <div class="f2"></div>
+        <div class="f3"></div>
+        <div class="f4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="glass">
+    <p class="section-label">By the numbers</p>
+    <div class="stats">
+      <div class="stat glass" style="padding:1.2rem;">
+        <div class="stat-num">5+</div>
+        <div class="stat-label">Years coding</div>
+      </div>
+      <div class="stat glass" style="padding:1.2rem;">
+        <div class="stat-num">120+</div>
+        <div class="stat-label">Projects shipped</div>
+      </div>
+      <div class="stat glass" style="padding:1.2rem;">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Cups of coffee</div>
+      </div>
+      <div class="stat glass" style="padding:1.2rem;">
+        <div class="stat-num">3D</div>
+        <div class="stat-label">Obsession level</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills -->
+  <div class="glass">
+    <p class="section-label">Skills &amp; tools</p>
+    <div class="skills-grid">
+      <div class="skill-tag" style="animation-delay:0.05s">HTML / CSS</div>
+      <div class="skill-tag" style="animation-delay:0.10s">JavaScript</div>
+      <div class="skill-tag" style="animation-delay:0.15s">TypeScript</div>
+      <div class="skill-tag" style="animation-delay:0.20s">React</div>
+      <div class="skill-tag" style="animation-delay:0.25s">Three.js</div>
+      <div class="skill-tag" style="animation-delay:0.30s">WebGL</div>
+      <div class="skill-tag" style="animation-delay:0.35s">Node.js</div>
+      <div class="skill-tag" style="animation-delay:0.40s">Figma</div>
+      <div class="skill-tag" style="animation-delay:0.45s">GSAP</div>
+      <div class="skill-tag" style="animation-delay:0.50s">CSS Animations</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* Stars */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 180; i++) {
+    const s = document.createElement('div');
+    const sz = Math.random() * 2.5 + 0.5;
+    s.className = 'star';
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+1).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s;`;
+    starsEl.appendChild(s);
+  }
+  /* Particles */
+  const pEl = document.getElementById('particles');
+  const colors = ['#0ff','#f0f','#ff0','#0f8','#08f'];
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    const sz = Math.random() * 5 + 2;
+    const col = colors[Math.floor(Math.random()*colors.length)];
+    p.className = 'particle';
+    p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;background:${col};box-shadow:0 0 ${sz*3}px ${col};--dur:${(Math.random()*8+6).toFixed(1)}s;--delay:${(Math.random()*8).toFixed(1)}s;`;
+    pEl.appendChild(p);
+  }
+  /* Stagger skill tags */
+  document.querySelectorAll('.skill-tag').forEach((el,i) => { el.style.animationDelay = `${0.05*i+0.4}s`; });
+</script>
+</body>
+</html>
