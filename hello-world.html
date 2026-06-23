@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello World</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --c1: #0ff;
+      --c2: #f0f;
+      --c3: #ff0;
+      --dark: #050510;
+    }
+
+    body {
+      background: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      perspective: 1200px;
+    }
+
+    /* ── Starfield ── */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(0.8); }
+      to   { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    /* ── Scene ── */
+    .scene {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotateX(0deg); }
+      50%       { transform: translateY(-18px) rotateX(3deg); }
+    }
+
+    /* ── 3-D Card ── */
+    .card {
+      position: relative;
+      width: 520px;
+      padding: 3rem 3.5rem;
+      border-radius: 24px;
+      background: linear-gradient(135deg,
+        rgba(255,255,255,0.07) 0%,
+        rgba(255,255,255,0.02) 100%);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow:
+        0 0  60px rgba(0,255,255,0.08),
+        0 30px 80px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+      transform-style: preserve-3d;
+      animation: cardSpin 12s ease-in-out infinite;
+    }
+    @keyframes cardSpin {
+      0%,100% { transform: rotateY(-6deg) rotateX(4deg); }
+      50%      { transform: rotateY(6deg)  rotateX(-4deg); }
+    }
+
+    /* glow corners */
+    .card::before, .card::after {
+      content: '';
+      position: absolute;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .card::before {
+      inset: -1px;
+      background: linear-gradient(135deg, var(--c1), transparent 40%, var(--c2) 100%);
+      z-index: -1;
+      opacity: 0.5;
+      animation: borderPulse 4s ease-in-out infinite alternate;
+    }
+    .card::after {
+      inset: -40px;
+      background: radial-gradient(ellipse, rgba(0,255,255,0.12) 0%, transparent 70%);
+      z-index: -2;
+      animation: glowPulse 4s ease-in-out infinite alternate;
+    }
+    @keyframes borderPulse {
+      from { opacity: 0.3; }
+      to   { opacity: 0.7; }
+    }
+    @keyframes glowPulse {
+      from { transform: scale(0.95); opacity: 0.6; }
+      to   { transform: scale(1.05); opacity: 1; }
+    }
+
+    /* ── Text ── */
+    .hello {
+      font-size: clamp(2.8rem, 7vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.05;
+      background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 50%, var(--c3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: gradShift 4s ease-in-out infinite alternate;
+      text-shadow: none;
+      position: relative;
+    }
+    @keyframes gradShift {
+      0%   { background-position: 0%   50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .world {
+      display: block;
+      font-size: clamp(3.6rem, 9vw, 5.5rem);
+      font-weight: 900;
+      letter-spacing: -3px;
+    }
+
+    /* ── Sub-line ── */
+    .sub {
+      margin-top: 1rem;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.95rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      animation: fadeSlide 1s 0.5s both;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 60px;
+      height: 3px;
+      margin: 1.2rem auto 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      animation: expandLine 1s 0.8s both ease-out;
+    }
+    @keyframes expandLine {
+      from { width: 0; opacity: 0; }
+      to   { width: 60px; opacity: 1; }
+    }
+
+    /* ── 3-D Cube orbiting ── */
+    .orbit {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      animation: orbitSpin 8s linear infinite;
+    }
+    @keyframes orbitSpin {
+      from { transform: rotateY(0deg); }
+      to   { transform: rotateY(360deg); }
+    }
+
+    .cube {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      transform-style: preserve-3d;
+      transform: translate(-50%, -50%) translateX(280px) rotateX(30deg);
+      animation: cubeSpin 3s linear infinite;
+    }
+    @keyframes cubeSpin {
+      to { transform: translate(-50%, -50%) translateX(280px) rotateX(30deg) rotateY(360deg) rotateZ(360deg); }
+    }
+
+    .cube div {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 2px solid rgba(0,255,255,0.6);
+      background: rgba(0,255,255,0.05);
+    }
+    .cube .front  { transform: translateZ(14px); }
+    .cube .back   { transform: translateZ(-14px) rotateY(180deg); }
+    .cube .left   { transform: translateX(-14px) rotateY(-90deg); }
+    .cube .right  { transform: translateX(14px) rotateY(90deg); }
+    .cube .top    { transform: translateY(-14px) rotateX(90deg); }
+    .cube .bottom { transform: translateY(14px) rotateX(-90deg); }
+
+    /* ── Floating particles ── */
+    .particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: rise var(--dur) var(--delay) ease-in infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    /* ── Rings ── */
+    .ring-wrap {
+      position: absolute;
+      inset: -60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid;
+      animation: ringPulse var(--rd) ease-out infinite;
+    }
+    @keyframes ringPulse {
+      0%   { transform: scale(0.6); opacity: 0.6; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* ── CTA button ── */
+    .btn {
+      margin-top: 2rem;
+      padding: 0.75rem 2.2rem;
+      border-radius: 50px;
+      border: 1px solid rgba(0,255,255,0.4);
+      background: rgba(0,255,255,0.07);
+      color: var(--c1);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlide 1s 1s both;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,255,255,0.2), rgba(255,0,255,0.2));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 0 24px rgba(0,255,255,0.3); }
+    .btn:hover::before { opacity: 1; }
+    .btn:active { transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Floating particles -->
+<div id="particles"></div>
+
+<!-- Main scene -->
+<div class="scene">
+  <div class="card" id="card">
+
+    <!-- Orbiting cube -->
+    <div class="orbit">
+      <div class="cube">
+        <div class="front"></div><div class="back"></div>
+        <div class="left"></div><div class="right"></div>
+        <div class="top"></div><div class="bottom"></div>
+      </div>
+    </div>
+
+    <!-- Pulse rings -->
+    <div class="ring-wrap">
+      <div class="ring" style="width:260px;height:260px;border-color:rgba(0,255,255,0.3);--rd:2.4s;animation-delay:0s"></div>
+      <div class="ring" style="width:260px;height:260px;border-color:rgba(255,0,255,0.3);--rd:2.4s;animation-delay:0.8s"></div>
+      <div class="ring" style="width:260px;height:260px;border-color:rgba(255,255,0,0.3);--rd:2.4s;animation-delay:1.6s"></div>
+    </div>
+
+    <!-- Text -->
+    <div class="hello">
+      Hello,
+      <span class="world">World!</span>
+    </div>
+    <p class="sub">Welcome to the future</p>
+    <div class="divider"></div>
+    <button class="btn" onclick="this.textContent='✨ Launched!'">Launch Something</button>
+  </div>
+</div>
+
+<script>
+  /* Stars */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 180; i++) {
+    const s = document.createElement('div');
+    const size = Math.random() * 2.5 + 0.5;
+    s.className = 'star';
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --d:${(Math.random()*3+1).toFixed(1)}s;
+      animation-delay:${(Math.random()*3).toFixed(1)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  /* Particles */
+  const pEl = document.getElementById('particles');
+  const colors = ['#0ff','#f0f','#ff0','#0f8','#08f'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    const size = Math.random() * 5 + 2;
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    p.className = 'particle';
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      background:${color};
+      box-shadow: 0 0 ${size*3}px ${color};
+      --dur:${(Math.random()*8+6).toFixed(1)}s;
+      --delay:${(Math.random()*8).toFixed(1)}s;
+    `;
+    pEl.appendChild(p);
+  }
+
+  /* Mouse 3-D tilt */
+  const card = document.getElementById('card');
+  document.addEventListener('mousemove', e => {
+    const cx = window.innerWidth  / 2;
+    const cy = window.innerHeight / 2;
+    const rx = ((e.clientY - cy) / cy) * -10;
+    const ry = ((e.clientX - cx) / cx) *  10;
+    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  document.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+</script>
+</body>
+</html>
